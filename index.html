@@ -67,8 +67,17 @@ input,textarea,select{width:100%;min-height:50px;padding:10px 14px;border-radius
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.modes button{text-align:left;padding:14px 16px;font-size:19px;line-height:1.300}.modes small{display:block;font-size:14px;font-weight:500;color:var(--mute)}.modes .go small{color:#fff}
 #pop{position:absolute;z-index:4;top:84px;left:50%;margin-left:60px;font-size:30px;font-weight:900;color:#ffdb4d;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 3px var(--ink);rotate:-10deg;pointer-events:none;animation:pop .3s}@keyframes pop{from{transform:scale(.2)}}
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:84px;max-width:480px;margin:auto;background:var(--ink);color:#fff;padding:14px 18px;border-radius:18px}
-@media(max-width:920px){.home{grid-template-columns:minmax(0,1fr);max-width:620px;gap:14px;padding-bottom:104px}.hi{position:static;margin-bottom:-6%;padding-right:130px}.hi p{font-size:15px}.all{top:2px;bottom:auto;font-size:14px;padding:4px 12px;min-height:44px}.sky{width:100%}.lesson .nav3{order:0}.lesson>*{order:1}.lesson>.row:first-child,.lesson>h2{order:-1}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:1.25fr 1.35fr 1fr 1fr;gap:10px 24px;align-items:center;padding:12px 20px}.stats>div{display:grid;gap:4px}.stats .cap{font-size:14px;font-weight:800;color:var(--mute)}.stats .num{font-size:25px;font-weight:900;line-height:1.150}.stats .num small{font-size:15px;font-weight:800}.stats .bar{height:12px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;font-weight:800;line-height:1.200;color:var(--mute)}.week i{display:flex;align-items:flex-end;height:32px}.week i::after{content:"";width:100%;height:max(3px,var(--h));border-radius:5px 5px 2px 2px;background:#c9aaf0}.week .now{color:var(--ink)}.week .now i::after{background:var(--go)}
+.home:has(.stats){align-content:center}.home:has(.stats) .sky{width:min(100%,calc((100vh - 215px)*1.300))}
+@media(max-width:920px){.stats{grid-template-columns:1fr 1fr;padding:14px 16px;gap:14px 18px}.home:has(.stats) .sky{width:100%}.home{grid-template-columns:minmax(0,1fr);max-width:620px;gap:14px;padding-bottom:104px}.hi{position:static;margin-bottom:-6%;padding-right:130px}.hi p{font-size:15px}.all{top:2px;bottom:auto;font-size:14px;padding:4px 12px;min-height:44px}.sky{width:100%}.lesson .nav3,.lesson .play{order:0}.lesson>*{order:1}.lesson>.row:first-child,.lesson>h2{order:-1}
 header{min-height:56px;justify-content:space-between}.brand{font-size:21px}.brand img{width:46px}nav{position:fixed;z-index:8;left:0;right:0;bottom:0;background:#150d40;border-top:1.500px solid #8d63d8;padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:0}nav button{flex:1;padding:6px 0;min-height:50px;font-size:14px}.wrap{padding-bottom:110px}body.busy .wrap{padding-bottom:40px}#hero{top:62px}}
+@media(max-width:560px){.stats{grid-template-columns:auto auto auto;justify-content:space-between;padding:10px 14px}.stats>div:nth-child(2),.stats .cap:last-child{display:none}.stats .cap{font-size:12px}.stats .num{font-size:20px}.stats .num small{font-size:12px}}
+.gcol{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;grid-auto-rows:1fr}.gcol button{min-height:58px;padding:6px 10px;line-height:1.200;touch-action:manipulation}.gcol .pick{background:#ffe7a3;outline:3px solid #ffd34d}.gcol .bad{background:var(--red);color:#fff;animation:nod .3s}.gcol .off{opacity:0;transform:scale(.8);pointer-events:none;transition:.25s}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:12px}
+.stk{display:grid;grid-template-rows:1fr auto;gap:8px;justify-items:center;padding:12px 8px;min-height:176px;border-radius:22px;line-height:1.200;font-size:14px;text-align:center;background:var(--sb)}.stk .pic{position:relative;align-self:center;height:104px;container-type:size}.stk .pic img{width:100%;height:100%;filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(0 3px 3px #2a124555)}.stk .pic span{position:absolute;transform:translate(-50%,-50%);font-size:7cqw;font-weight:900;white-space:nowrap;line-height:1}
+.stk:disabled{opacity:1;background:#eadff0;border-style:dashed;border-color:var(--line);color:var(--mute)}.stk:disabled img{filter:brightness(0);opacity:.16}
+.stk.big{width:min(100%,300px);margin:auto;font-size:20px;animation:pop .5s cubic-bezier(.3,1.600,.6,1)}.stk.big .pic{height:124px}
 </style>
 <div id="bg" aria-hidden="true"><canvas id="air"></canvas><img class="gal" src="art/galaxy.webp" alt=""><div class="met"></div><img class="cl l" src="art/cloud.webp" alt=""><img class="cl" src="art/cloud.webp" alt=""></div>
 <header><div class="brand"><img src="art/logo.webp" alt="">Anya&nbsp;<b>English</b></div><nav aria-label="Mục chính"><button data-a="tab" data-v="home">Hành trình</button><button data-a="tab" data-v="talk">Nói</button><button data-a="tab" data-v="write">Viết</button><button data-a="tab" data-v="review">Ôn từ</button><button data-a="tab" data-v="set">Của tôi</button></nav><div id="hud"></div></header>
@@ -153,9 +162,13 @@ const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYe
 let rng=Math.random;const seeded=(s,f)=>{const o=rng;rng=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{rng=o}};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rng()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const ALL=L.flatMap((l,i)=>(l.w||[]).map(w=>({w,i}))),BY=Object.fromEntries(ALL.map(x=>[x.w[0],x]));
+// Sticker: [tranh, câu tiếng Anh, tỉ lệ ngang/dọc, số hành tinh nếu có]. Chỉ thêm vào cuối, đừng đổi thứ tự vì máy người học lưu theo số
+const STK=[['y-hello','Nice to meet you.'],['y-yay','Yes, good idea!'],['y-trophy','I can do it!'],['y-write','I am busy today.'],['y-mic','Can you help me?'],['y-try','I am not sure.'],['girl','See you tomorrow.'],['cat',"Let's take a break."],
+ ...['Welcome to our team.','Sorry, I am late.','I like my job.',"Let's have lunch together.",'I have a question.','I will call you later.','I want to learn new things.','Did you receive my email?','That is a good answer.','See you on Monday.','I need a day off.','Payday is on the fifth.','Welcome to the team!',"Let's review!"].map((s,i)=>[null,s,i])];
+const VI=Object.fromEntries([['I can do it!','Mình làm được!'],["Let's review!",'Cùng ôn lại nào!'],...L.flatMap(l=>[...(l.w||[]).map(x=>[x[2],x[3]]),...(l.p||[]).map(x=>[x[0],x[1]]),...(l.d||[]).map(x=>[x[1],x[2]])])]);
 const GAP=[0,1,3,7,14,30];
 // Trạng thái lưu trên máy người học; mọi giá trị đọc vào đều được lọc lại
-const clean=o=>{const s={name:'',rate:.8,done:{},box:{},days:[],cur:null,suit:0,mute:false,talk:{},wip:{}};if(!o||typeof o!=='object')return s;
+const clean=o=>{const s={name:'',rate:.8,done:{},box:{},days:[],cur:null,suit:0,mute:false,talk:{},wip:{},sec:0,time:{},best:0,stk:{}};if(!o||typeof o!=='object')return s;
  s.name=String(o.name||'').slice(0,40);s.rate=Math.min(1,Math.max(.5,+o.rate||.8));
  s.suit=Math.min(5,Math.max(0,o.suit|0));s.mute=!!o.mute;for(const k in o.talk||{})if(L[k])s.talk[k]=Math.min(100,Math.max(0,+o.talk[k]||0));
  for(const k in o.done||{})if(L[k])s.done[k]=Math.min(100,Math.max(0,+o.done[k]||0));
@@ -167,6 +180,9 @@ const clean=o=>{const s={name:'',rate:.8,done:{},box:{},days:[],cur:null,suit:0,
   const l=L[m[1]??m[2]??m[3]??m[4]],i=Math.min(60,w.i|0);if(!l||i<1||!l.w&&k[0]!=='q')continue;
   if(k[0]==='q'||k[0]==='p')s.wip[k]={s:w.s>>>0,i,w:[...new Set((Array.isArray(w.w)?w.w:[]).map(x=>x|0))].filter(x=>x>=0&&x<i)};
   else s.wip[k]={i,m:Array.from({length:i},(_,j)=>typeof w.m?.[j]==='number'?Math.min(100,Math.max(0,w.m[j]||0)):null)}}
+ s.best=Math.min(999,Math.max(0,o.best|0));for(const k in o.stk||{})if(STK[k]&&/^\d{4}-\d\d-\d\d$/.test(o.stk[k]))s.stk[k]=o.stk[k];
+ // time: số giây học từng ngày (giữ 35 ngày gần nhất); sec: tổng số giây
+ s.sec=Math.max(0,o.sec|0);for(const k of Object.keys(o.time||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().slice(-35))s.time[k]=Math.min(86400,Math.max(0,o.time[k]|0));
  return s};
 let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=clean()}
 const drop=(...ks)=>{let d=false;for(const k of ks)if(S.wip[k]){delete S.wip[k];d=true}if(d)save()};
@@ -203,7 +219,7 @@ const W3=(()=>{const im=$('#yuki'),bb=$('#hbub'),hero=$('#hero');let tm2,rest='h
  const rnd=a=>a[Math.random()*a.length|0],set=(f,t,c)=>{const u='art/y-'+f+'.webp';if(im.getAttribute('src')!==u)im.src=u;if(t)bb.textContent=t;hero.classList.remove('yes','no');if(c){void hero.offsetWidth;hero.classList.add(c)}};
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const s=document.documentElement.style;s.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));s.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))});
  return{view(hm){$('#hud').innerHTML=`<span aria-label="${streak()} ngày liên tục"><svg viewBox="0 0 24 24"><path fill="#ff7a45" d="M12 1c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z"/><path fill="#ffd34d" d="M12 11c1 2 3 3 3 5a3 3 0 01-6 0c0-2 2-3 3-5z"/></svg>${streak()}</span><span aria-label="${total()} sao"><svg viewBox="0 0 24 24"><path fill="#ffd34d" stroke="#d98a1c" d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.500 5.800 21l1.400-7L2 9.300l7-.8z"/></svg>${total()}</span>`;
-  const r=sp?'mic':qz?(qz.q[qz.i]?(qz.q[qz.i].wr?'write':'hello'):'trophy'):tab==='write'?'write':tab==='talk'?'mic':'hello',key=r+tab+!!les+!!qz+!!sp;rest=r;if(key!==was&&!hm){was=key;clearTimeout(tm2);set(r,r==='trophy'?'Xong rồi! Giỏi ghê!':rnd(TALK.hi))}},
+  const r=gm?(gm.over?'trophy':'hello'):sp?'mic':qz?(qz.q[qz.i]?(qz.q[qz.i].wr?'write':'hello'):'trophy'):tab==='write'?'write':tab==='talk'?'mic':'hello',key=r+tab+!!les+!!qz+!!sp+(gm?1+gm.over:0);rest=r;if(key!==was&&!hm){was=key;clearTimeout(tm2);set(r,r==='trophy'?'Xong rồi! Giỏi ghê!':rnd(TALK.hi))}},
  mood(m){clearTimeout(tm2);set(m==='yes'?'yay':'try',rnd(TALK[m]),m);tm2=setTimeout(()=>set(rest),2300)},
  suit(){document.documentElement.style.setProperty('--hue',[0,45,-35,-75,95,-120][S.suit]+'deg')}}})();
 
@@ -217,7 +233,7 @@ let sel=Math.max(0,next());
 const EN=['Hello!','Time','Office','HR Day','Help Me','Phone','Review 1','Email','Interview','Schedule','Day Off','Contract','Welcome','Review 2'],SCN=[0,3,0,4,0,1,4,1,2,3,3,0,0,4];
 const planet=(i,c)=>{const a=ART.pl[i];return `<button class="planet ${c}" style="aspect-ratio:${a.w}/${a.h}" data-a="${c==='cur'?'open':'sel'}" data-v="${i}" aria-label="Bài ${i+1}: ${L[i].t}"><img src="art/${a.f}.webp" alt=""><span style="left:${a.x}%;top:${a.y}%;width:${a.pw}%;height:${a.ph}%">${S.done[i]!==undefined?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2f8f4e"/><path d="M6.500 12.500l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>':''}${EN[i]}</span></button>`};
 const home=()=>{const n=next(),d=due().length,c=S.cur&&S.cur.n===sel?S.cur:null,l=L[sel],P=l.w?l.p.map(p=>p[0]).sort((a,b)=>a.length-b.length):["Let's review!","I can do it!"],sc=ART.sc[SCN[sel]],wq=S.wip['q'+sel],ws=S.wip['s'+sel],st5=S.done[sel]!==undefined?5:wq?4:ws?3:c?c.step:0;
-return `<div class="chart"><div class="hi"><h1>Chào ${S.name?esc(S.name):'Anya'}!</h1><p>A1 · Tiếng Anh cho HR</p></div><button class="all" data-a="list">Danh sách bài</button>
+return stats()+`<div class="chart"><div class="hi"><h1>Chào ${S.name?esc(S.name):'Anya'}!</h1><p>A1 · Tiếng Anh cho HR</p></div><button class="all" data-a="list">Danh sách bài</button>
 <div class="sky"><svg class="path" viewBox="0 0 1060 800" preserveAspectRatio="none" aria-hidden="true">${sel?'<path d="M385 690Q470 690 500 590"/>':''}${sel<13?'<path d="M705 270Q725 205 800 180"/>':''}</svg>
 <img class="girl" src="art/girl.webp" alt="M2Yuki, phi hành gia chibi"><img class="cat" src="art/cat.webp" alt="Mèo phi hành gia">
 ${sel?planet(sel-1,'prev'):''}${sel<13?planet(sel+1,'nxt'):''}${planet(sel,'cur')}</div></div>
@@ -226,7 +242,43 @@ ${sel?planet(sel-1,'prev'):''}${sel<13?planet(sel+1,'nxt'):''}${planet(sel,'cur'
 <div class="phrase"><button class="spk" data-a="say" data-t="${esc(P[1])}" aria-label="Nghe câu mẫu"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"><path d="M4 9.500v5h3l5 4v-13l-5 4z" fill="#fff"/><path d="M15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/></svg></button><b lang="en">${esc(P[1])}</b></div>
 <div class="row prog"><div class="bar"><div style="width:${st5*20}%"></div></div><b>${st5}/5</b></div>
 <div class="nav3"><button data-a="sel" data-v="${sel-1}" aria-label="Bài trước" ${sel?'':'disabled'}>‹</button><button class="go" data-a="open" data-v="${sel}">${c||wq||ws?'Học tiếp':S.done[sel]!==undefined?'Học lại':'Bắt đầu'} →</button><button data-a="sel" data-v="${sel+1}" aria-label="Bài sau" ${sel<13?'':'disabled'}>›</button></div>
+<button class="say play" data-a="tab" data-v="game">${got()<SDAY&&have()<STK.length?'Chơi 1 phút, nhận sticker':'Chơi ghép từ 1 phút'}</button>
 ${d?`<button class="say" data-a="tab" data-v="review">Ôn ${d} từ sắp quên</button>`:''}</section>`};
+
+// ---- Trò ghép từ 1 phút, chơi xong tặng sticker ----
+const SDAY=3,SMIN=3;let gm=null;
+const got=()=>Object.values(S.stk).filter(d=>d===day()).length,have=()=>Object.keys(S.stk).length;
+const SR8={"y-hello": "279/362", "y-yay": "260/339", "y-trophy": "292/373", "y-write": "301/370", "y-mic": "240/369", "y-try": "225/356", "girl": "430/420", "cat": "172/163"};
+const SB=['#ffe0ec','#e3e0ff','#d8f3ff','#fff0c4','#dcf7e3','#ffe3cf'];
+const stk=(i,big)=>{const s=STK[i],on=big||S.stk[i],a=s[2]===undefined?null:ART.pl[s[2]],f=a?a.f:s[0];
+ return `<button class="stk ${big?'big':''}" style="--sb:${SB[i%6]}" data-a="say" data-t="${esc(s[1])}" ${on?`aria-label="Nghe: ${esc(s[1])}"`:'disabled aria-label="Sticker chưa mở"'}><span class="pic" style="aspect-ratio:${a?a.w+'/'+a.h:SR8[f]}"><img src="art/${f}.webp" alt="">${a&&on?`<span style="left:${a.x}%;top:${a.y}%">${EN[s[2]]}</span>`:''}</span>${on?`<span><b lang="en">${esc(s[1])}</b><br><small>${esc(VI[s[1]]||'')}</small></span>`:'<b>?</b>'}</button>`};
+// Ưu tiên từ đã học; chưa đủ 10 từ thì lấy thêm từ các bài đầu
+const gpool=()=>{const a=ALL.filter(x=>S.box[x.w[0]]);return(a.length>=10?a:[...a,...ALL.filter(x=>!S.box[x.w[0]]).slice(0,10-a.length)]).map(x=>x.w)};
+const deal=()=>{const b=[];let g=0;while(b.length<5&&g++<400){if(!gm.bag.length)gm.bag=shuf(gm.pool);const w=gm.bag.pop();if(!b.some(x=>x[0]===w[0]||x[1]===w[1]))b.push(w)}gm.b=b;gm.r=shuf(b.map((_,i)=>i));gm.off=[];gm.l=gm.m=null;gm.bad=null};
+const startG=()=>{clearInterval(gm&&gm.t);gm={pool:gpool(),bag:[],good:0,left:60000,over:false};deal();const me=gm;let p=Date.now();
+ gm.t=setInterval(()=>{const n=Date.now(),d=n-p;p=n;if(gm!==me)return clearInterval(me.t);if(document.hidden)return;gm.left-=Math.min(d,400);if(gm.left<=0)return endG();const s=$('#gs'),b=$('#app .bar>div');if(s)s.textContent=Math.ceil(gm.left/1000);if(b)b.style.width=gm.left/600+'%'},100)};
+const endG=()=>{clearInterval(gm.t);gm.over=true;gm.rec=gm.good>S.best;S.best=Math.max(S.best,gm.good);const no=STK.map((_,i)=>i).filter(i=>!S.stk[i]);
+ if(gm.good>=SMIN&&got()<SDAY&&no.length){gm.s=no[Math.random()*no.length|0];S.stk[gm.s]=day()}if(gm.good>=SMIN)mark();else save();seq++;hush();draw();beep(true)};
+const tryG=()=>{if(gm.l===null||gm.m===null)return draw(false);const a=gm.l,b=gm.m,me=gm;gm.l=gm.m=null;
+ if(a===b){gm.off.push(a);gm.good++;W3.mood('yes');beep(true);say(gm.b[a][0]);if(gm.off.length===5){pop();const o=gm.off;setTimeout(()=>{if(gm===me&&!gm.over&&gm.off===o){deal();draw(false)}},380)}}
+ else{gm.bad=[a,b];W3.mood('no');beep(false);const x=gm.bad;setTimeout(()=>{if(gm===me&&!gm.over&&gm.bad===x){gm.bad=null;draw(false)}},450)}draw(false)};
+const game=()=>{if(gm.over){const s=gm.s!==undefined;return head('Hết giờ',100)+`<div class="card stack cen"><h2>${s?'Bạn mở được sticker mới!':gm.good>=SMIN?'Chơi hay lắm!':'Hết giờ mất rồi!'}</h2>${s?stk(gm.s,true)+'<p class="sub">Bấm vào sticker để nghe câu tiếng Anh.</p>':''}<p class="mean">Ghép đúng ${gm.good} cặp</p><p>${gm.rec&&gm.good?'Kỷ lục mới luôn!':`Kỷ lục của bạn: ${S.best} cặp.`}</p>${s?'':`<p class="sub">${gm.good<SMIN?`Ghép đúng từ ${SMIN} cặp là có sticker, chơi lại nha!`:have()>=STK.length?'Bạn đã có đủ bộ sticker rồi!':`Hôm nay bạn đã nhận đủ ${SDAY} sticker. Mai quay lại mở tiếp nha!`}</p>`}</div><div class="two"><button data-a="gplay">Chơi lại</button><button class="go" data-a="quit">Xem sticker</button></div>`}
+ const c=(i,k,t)=>`<button data-a="gp" data-v="${k}${i}" ${k==='l'?'lang="en"':''} class="${gm.off.includes(i)?'off':gm.bad&&gm.bad[k==='l'?0:1]===i?'bad':gm[k]===i?'pick':''}" ${gm.off.includes(i)?'disabled':''} aria-pressed="${gm[k]===i}">${esc(t)}</button>`;
+ return head(`Đúng ${gm.good} cặp, còn <b id="gs">${Math.ceil(gm.left/1000)}</b> giây`,gm.left/600)+`<div class="card gcol">${gm.b.map((w,i)=>c(i,'l',w[0])+c(gm.r[i],'m',gm.b[gm.r[i]][1])).join('')}</div>`};
+const gamev=()=>{const n=SDAY-got(),all=have()>=STK.length;return `<div class="row between"><h1>Ghép từ 1 phút</h1><button data-a="tab" data-v="home">Về bản đồ</button></div><div class="card stack"><p>Bấm một từ tiếng Anh, rồi bấm nghĩa của nó. Ghép càng nhiều cặp càng tốt!</p><p class="sub">${all?'Bạn đã có đủ bộ sticker rồi, giờ chơi để phá kỷ lục nha!':n>0?`Hôm nay còn ${n} sticker đang chờ bạn.`:`Hôm nay bạn đã nhận đủ ${SDAY} sticker, mai lại có tiếp.`}${S.best?` Kỷ lục: ${S.best} cặp.`:''}</p><button class="go" data-a="gplay">Chơi ngay</button></div>
+<div class="card stack"><h3>Sticker của tôi: ${have()}/${STK.length}</h3><div class="album">${STK.map((_,i)=>stk(i)).join('')}</div></div>`};
+
+// ---- Thời gian học: chỉ đếm khi đang mở bài và còn thao tác, để máy đó đi chỗ khác thì ngừng ----
+const GOAL=600;let seen=Date.now(),tick=seen;
+for(const e of['pointerdown','keydown','input'])addEventListener(e,()=>seen=Date.now(),{capture:true,passive:true});
+setInterval(()=>{const n=Date.now(),dt=Math.round((n-tick)/1000);tick=n;if(dt<1||dt>12||document.hidden||!(les||qz||rev||sp||gm&&!gm.over)||n-seen>90000&&au.paused&&!rec)return;
+ const d=day(),a=S.time[d]||0;S.time[d]=a+dt;S.sec+=dt;save();if(a<GOAL&&a+dt>=GOAL){toast('Đủ 10 phút hôm nay rồi! M2Yuki tự hào về bạn lắm!');beep(true)}},5000);
+const dur=s=>{const m=Math.floor(s/60),h=Math.floor(m/60);return h?`${h} <small>giờ</small>${m%60?` ${m%60} <small>phút</small>`:''}`:`${m} <small>phút</small>`};
+const stats=()=>{const t=S.time[day()]||0,lf=Math.ceil((GOAL-t)/60),W=[-6,-5,-4,-3,-2,-1,0].map(o=>{const k=day(o),[y,m,d]=k.split('-');return{m:Math.floor((S.time[k]||0)/60),s:S.time[k]||0,n:['CN','T2','T3','T4','T5','T6','T7'][new Date(y,m-1,d).getDay()]}}),mx=Math.max(GOAL,...W.map(x=>x.s)),b=Object.values(S.box),k=b.filter(x=>x[0]>=3).length;
+return `<section class="card stats" aria-label="Kết quả học của bạn"><div><span class="cap">Hôm nay</span><b class="num">${dur(t)}</b><div class="bar"><div style="width:${Math.min(100,t/GOAL*100)}%"></div></div><span class="cap">${t>=GOAL?'Đủ 10 phút rồi, giỏi quá!':t?`Thêm ${lf} phút là đủ hôm nay`:'Mỗi ngày 10 phút thôi nha'}</span></div>
+<div><span class="cap">7 ngày qua (phút)</span><div class="week">${W.map((x,i)=>`<span class="${i===6?'now':''}">${x.m||(x.s?'<1':'')||'&nbsp;'}<i style="--h:${Math.round(x.s/mx*100)}%"></i>${x.n}</span>`).join('')}</div></div>
+<div><span class="cap">Tổng thời gian học</span><b class="num">${dur(S.sec)}</b><span class="cap">${streak()?`${streak()} ngày liên tục`:'Bắt đầu từ hôm nay nha'}</span></div>
+<div><span class="cap">Từ đã học</span><b class="num">${b.length}<small>/${ALL.length} từ</small></b><div class="bar"><div style="width:${b.length/ALL.length*100}%"></div></div><span class="cap">${k?`${k} từ đã nhớ chắc`:b.length?'Ôn đều để nhớ chắc nha':'Xong bài 1 là có 10 từ'}</span></div></section>`};
 
 const listv=()=>`<div class="row between"><h1>14 hành tinh</h1><button data-a="tab" data-v="home">Về bản đồ</button></div><div class="stack">${L.map((l,i)=>`<button class="pl" data-a="sel" data-v="${i}"><img src="art/${ART.pl[i].f}.webp" alt=""><span>${i+1}. ${l.t}</span>${st(stars(i))}</button>`).join('')}</div>`;
 const head=(t,p)=>`<div class="row" style="justify-content:space-between"><button data-a="quit">Thoát</button><span>${t}</span></div><div class="bar" role="progressbar" aria-label="Tiến độ" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><div style="width:${p}%"></div></div>`;
@@ -331,9 +383,9 @@ const SUIT=[['Tím mộng mơ',0,'#6b45c9'],['Hồng dâu',3,'#d14a9d'],['Xanh �
 const sett=()=>`<h1>Của tôi</h1><div class="card stack"><h3>Đổi màu vũ trụ (bạn có ${total()} sao)</h3><div class="suits">${SUIT.map((s,i)=>`<button data-a="suit" data-v="${i}" aria-pressed="${S.suit===i}" ${total()>=s[1]?'':'disabled'}><i style="background:${s[2]}"></i>${s[0]}<small>${total()>=s[1]?(S.suit===i?'Đang dùng':'Đã mở'):'Cần '+s[1]+' sao'}</small></button>`).join('')}</div></div>
 <div class="card stack"><label for="name">Tên của bạn</label><input id="name" maxlength="40" autocomplete="off" value="${esc(S.name)}"><label for="rate">Tốc độ đọc: <b id="rv">${S.rate}</b></label><input id="rate" type="range" min="0.5" max="1" step="0.1" value="${S.rate}"><div class="row">${spk('Hello, nice to meet you.','Nghe thử')}<button class="say" data-a="mute" aria-pressed="${!S.mute}">Tiếng hiệu ứng: ${S.mute?'tắt':'bật'}</button></div></div>
 <div class="card stack"><h3>Giữ tiến độ</h3><p>Tiến độ chỉ nằm trong trình duyệt này. Trước khi đổi máy, sao chép mã rồi dán vào máy mới.</p><button class="go" data-a="copy">Sao chép mã tiến độ</button><label for="code">Dán mã vào đây để khôi phục</label><textarea id="code" rows="3"></textarea><button class="say" data-a="load">Khôi phục</button><p id="msg" role="status"></p></div>`;
-const draw=(top=true)=>{const busy=!!(les||qz||rev||sp),hm=!busy&&tab==='home',v=sp?speak:qz?quiz:les?lesson:{home,review,words,set:sett,list:listv,talk:talkv,write:writev}[tab];
+const draw=(top=true)=>{const busy=!!(les||qz||rev||sp||gm),hm=!busy&&tab==='home',v=gm?game:sp?speak:qz?quiz:les?lesson:{home,review,words,set:sett,list:listv,talk:talkv,write:writev,game:gamev}[tab];
  app.className=hm?'home':'wrap stage stack'+(!busy&&tab==='words'?'':' narrow');document.body.classList.toggle('map',hm);app.innerHTML=v();$('nav').style.display=busy?'none':'';
- document.querySelectorAll('nav button').forEach(b=>b.dataset.v===({list:'home',words:'review'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===({list:'home',words:'review',game:'home'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(top)scrollTo(0,0);else app.querySelector('[data-a=qnext],[data-a=snext]')?.scrollIntoView({block:'nearest'});document.body.classList.toggle('busy',busy);W3.view(hm,sel)};
 const keep=()=>{S.cur={n:les.n,step:les.step,i:les.i};save()};
 const startQ=(n,m,res)=>{const key=m?'p'+n+m:'q'+n,o=res&&S.wip[key],s=o?o.s:Math.random()*4294967296>>>0,q=seeded(s,()=>m?prac(n,m):build(n)),i=o?Math.min(o.i,q.length):0,w=o?o.w.filter(x=>x<i):[];
@@ -348,7 +400,9 @@ const act={
  say:(v,b)=>say(b.dataset.t),
  tab:v=>{tab=v;rev=null;draw()},
  open:v=>{const n=+v;sel=n;const c=S.cur&&S.cur.n===n?S.cur:null;flip=hide=false;if(!L[n].w||S.wip['q'+n]||c?.step===4)startQ(n,'',true);else if(S.wip['s'+n]||c?.step===3)startSp(n,'shadow',true,true);else les=c?{...c}:{n,step:0,i:0};draw()},
- quit:()=>{seq++;hush();if(qz&&qz.i>=qz.q.length&&S.done[sel]!==undefined&&next()>=0&&sel===qz.n)sel=next();killRec();les=qz=rev=sp=null;draw()},
+ quit:()=>{seq++;hush();if(qz&&qz.i>=qz.q.length&&S.done[sel]!==undefined&&next()>=0&&sel===qz.n)sel=next();killRec();if(gm)clearInterval(gm.t);les=qz=rev=sp=gm=null;draw()},
+ gplay:()=>{startG();draw()},
+ gp:v=>{if(!gm||gm.over)return;const k=v[0],i=+v[1];gm.bad=null;gm[k]=gm[k]===i?null:i;tryG()},
  flip:()=>{flip=true;draw(false)},
  wnext:()=>{flip=false;if(les.i<9)les.i++;else les.step=1;keep();draw()},
  wback:()=>{flip=false;les.i--;keep();draw()},
