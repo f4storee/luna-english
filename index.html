@@ -149,18 +149,27 @@ q:[7, 13]}
 const $=s=>document.querySelector(s),app=$('#app'),KEY='tieng-anh-di-lam-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Xáo trộn theo một con số hạt giống, để mở lại bài dở thì ra đúng bộ câu hỏi cũ
+let rng=Math.random;const seeded=(s,f)=>{const o=rng;rng=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{rng=o}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rng()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const ALL=L.flatMap((l,i)=>(l.w||[]).map(w=>({w,i}))),BY=Object.fromEntries(ALL.map(x=>[x.w[0],x]));
 const GAP=[0,1,3,7,14,30];
 // Trạng thái lưu trên máy người học; mọi giá trị đọc vào đều được lọc lại
-const clean=o=>{const s={name:'',rate:.8,done:{},box:{},days:[],cur:null,suit:0,mute:false,talk:{}};if(!o||typeof o!=='object')return s;
+const clean=o=>{const s={name:'',rate:.8,done:{},box:{},days:[],cur:null,suit:0,mute:false,talk:{},wip:{}};if(!o||typeof o!=='object')return s;
  s.name=String(o.name||'').slice(0,40);s.rate=Math.min(1,Math.max(.5,+o.rate||.8));
  s.suit=Math.min(5,Math.max(0,o.suit|0));s.mute=!!o.mute;for(const k in o.talk||{})if(L[k])s.talk[k]=Math.min(100,Math.max(0,+o.talk[k]||0));
  for(const k in o.done||{})if(L[k])s.done[k]=Math.min(100,Math.max(0,+o.done[k]||0));
  for(const k in o.box||{})if(BY[k]&&Array.isArray(o.box[k]))s.box[k]=[Math.min(5,Math.max(0,o.box[k][0]|0)),/^\d{4}-\d\d-\d\d$/.test(o.box[k][1])?o.box[k][1]:day()];
  if(Array.isArray(o.days))s.days=o.days.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d));
- const c=o.cur;if(c&&L[c.n]&&L[c.n].w)s.cur={n:c.n|0,step:Math.min(4,Math.max(0,c.step|0)),i:Math.min(9,Math.max(0,c.i|0))};return s};
+ const c=o.cur;if(c&&L[c.n]&&L[c.n].w)s.cur={n:c.n|0,step:Math.min(4,Math.max(0,c.step|0)),i:Math.min(9,Math.max(0,c.i|0))};
+ // wip: phần đang làm dở. q = bài tập của bài, s = luyện nói của bài, p = mục Viết, t = mục Nói
+ for(const k in o.wip||{}){const m=/^(?:q(\d+)|s(\d+)|p(\d+)(?:mc|fill|sent|dict)|t(\d+)(?:shadow|role|word))$/.exec(k),w=o.wip[k];if(!m||!w||typeof w!=='object')continue;
+  const l=L[m[1]??m[2]??m[3]??m[4]],i=Math.min(60,w.i|0);if(!l||i<1||!l.w&&k[0]!=='q')continue;
+  if(k[0]==='q'||k[0]==='p')s.wip[k]={s:w.s>>>0,i,w:[...new Set((Array.isArray(w.w)?w.w:[]).map(x=>x|0))].filter(x=>x>=0&&x<i)};
+  else s.wip[k]={i,m:Array.from({length:i},(_,j)=>typeof w.m?.[j]==='number'?Math.min(100,Math.max(0,w.m[j]||0)):null)}}
+ return s};
 let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=clean()}
+const drop=(...ks)=>{let d=false;for(const k of ks)if(S.wip[k]){delete S.wip[k];d=true}if(d)save()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const COL=['#ff8fb0','#5fb4f5','#7ddcb5','#ffab5e','#cdb8ff','#ff7d6b','#ffd34d','#86d0ff','#ffc2a1','#8fdc7d','#5fd6d6','#ffe08a','#ff9fd0','#b39bff'];
 let tab='home',les=null,qz=null,rev=null,flip=false,hide=false,tm;
@@ -207,7 +216,7 @@ const st=n=>`<span class="st" aria-label="${n} trên 3 sao">${[0,1,2].map(i=>`<s
 let sel=Math.max(0,next());
 const EN=['Hello!','Time','Office','HR Day','Help Me','Phone','Review 1','Email','Interview','Schedule','Day Off','Contract','Welcome','Review 2'],SCN=[0,3,0,4,0,1,4,1,2,3,3,0,0,4];
 const planet=(i,c)=>{const a=ART.pl[i];return `<button class="planet ${c}" style="aspect-ratio:${a.w}/${a.h}" data-a="${c==='cur'?'open':'sel'}" data-v="${i}" aria-label="Bài ${i+1}: ${L[i].t}"><img src="art/${a.f}.webp" alt=""><span style="left:${a.x}%;top:${a.y}%;width:${a.pw}%;height:${a.ph}%">${S.done[i]!==undefined?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2f8f4e"/><path d="M6.500 12.500l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>':''}${EN[i]}</span></button>`};
-const home=()=>{const n=next(),d=due().length,c=S.cur&&S.cur.n===sel?S.cur:null,l=L[sel],P=l.w?l.p.map(p=>p[0]).sort((a,b)=>a.length-b.length):["Let's review!","I can do it!"],sc=ART.sc[SCN[sel]],st5=S.done[sel]!==undefined?5:c?c.step:0;
+const home=()=>{const n=next(),d=due().length,c=S.cur&&S.cur.n===sel?S.cur:null,l=L[sel],P=l.w?l.p.map(p=>p[0]).sort((a,b)=>a.length-b.length):["Let's review!","I can do it!"],sc=ART.sc[SCN[sel]],wq=S.wip['q'+sel],ws=S.wip['s'+sel],st5=S.done[sel]!==undefined?5:wq?4:ws?3:c?c.step:0;
 return `<div class="chart"><div class="hi"><h1>Chào ${S.name?esc(S.name):'Anya'}!</h1><p>A1 · Tiếng Anh cho HR</p></div><button class="all" data-a="list">Danh sách bài</button>
 <div class="sky"><svg class="path" viewBox="0 0 1060 800" preserveAspectRatio="none" aria-hidden="true">${sel?'<path d="M385 690Q470 690 500 590"/>':''}${sel<13?'<path d="M705 270Q725 205 800 180"/>':''}</svg>
 <img class="girl" src="art/girl.webp" alt="M2Yuki, phi hành gia chibi"><img class="cat" src="art/cat.webp" alt="Mèo phi hành gia">
@@ -216,7 +225,7 @@ ${sel?planet(sel-1,'prev'):''}${sel<13?planet(sel+1,'nxt'):''}${planet(sel,'cur'
 <div class="scene"><img src="art/${sc.f}.webp" alt=""><p lang="en" style="left:${sc.x}%;top:${sc.y}%;width:${sc.w}%;height:${sc.h}%"><span>${esc(P[0])}</span></p></div>
 <div class="phrase"><button class="spk" data-a="say" data-t="${esc(P[1])}" aria-label="Nghe câu mẫu"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"><path d="M4 9.500v5h3l5 4v-13l-5 4z" fill="#fff"/><path d="M15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/></svg></button><b lang="en">${esc(P[1])}</b></div>
 <div class="row prog"><div class="bar"><div style="width:${st5*20}%"></div></div><b>${st5}/5</b></div>
-<div class="nav3"><button data-a="sel" data-v="${sel-1}" aria-label="Bài trước" ${sel?'':'disabled'}>‹</button><button class="go" data-a="open" data-v="${sel}">${c?'Học tiếp':S.done[sel]!==undefined?'Học lại':'Bắt đầu'} →</button><button data-a="sel" data-v="${sel+1}" aria-label="Bài sau" ${sel<13?'':'disabled'}>›</button></div>
+<div class="nav3"><button data-a="sel" data-v="${sel-1}" aria-label="Bài trước" ${sel?'':'disabled'}>‹</button><button class="go" data-a="open" data-v="${sel}">${c||wq||ws?'Học tiếp':S.done[sel]!==undefined?'Học lại':'Bắt đầu'} →</button><button data-a="sel" data-v="${sel+1}" aria-label="Bài sau" ${sel<13?'':'disabled'}>›</button></div>
 ${d?`<button class="say" data-a="tab" data-v="review">Ôn ${d} từ sắp quên</button>`:''}</section>`};
 
 const listv=()=>`<div class="row between"><h1>14 hành tinh</h1><button data-a="tab" data-v="home">Về bản đồ</button></div><div class="stack">${L.map((l,i)=>`<button class="pl" data-a="sel" data-v="${i}"><img src="art/${ART.pl[i].f}.webp" alt=""><span>${i+1}. ${l.t}</span>${st(stars(i))}</button>`).join('')}</div>`;
@@ -249,11 +258,14 @@ let sp=null,rec=null,micOff=!SR,pn=Math.max(0,...Object.keys(S.done).map(Number)
 const speakItems=(n,mode)=>{const l=L[n];if(mode==='word')return l.w.map(w=>({en:w[0],vi:w[1]}));
  if(mode==='role')return l.d.map((d,i)=>({en:d[1],vi:d[2],who:d[0],prev:l.d[i-1]})).filter(x=>x.who==='B');
  const seen=new Set();return[...l.p.map(p=>({en:p[0],vi:p[1]})),...l.d.filter(d=>d[0]==='B').map(d=>({en:d[1],vi:d[2]}))].filter(x=>!seen.has(x.en)&&seen.add(x.en))};
-const startSp=(n,mode,inl=false)=>{les=qz=null;sp={n,mode,inl,items:speakItems(n,mode),i:0,res:null,sum:[],rec:false,hint:false,msg:'',live:''}};
+const startSp=(n,mode,inl=false,res=false)=>{const key=inl?'s'+n:'t'+n+mode,o=res&&S.wip[key];les=qz=null;sp={n,mode,inl,key,items:speakItems(n,mode),i:0,res:null,sum:[],rec:false,hint:false,msg:'',live:'',back:!!o};
+ if(o){sp.i=Math.min(o.i,sp.items.length);sp.sum=o.m.slice(0,sp.i);if(sp.i===sp.items.length)endSp()}else drop(key)};
+const keepSp=()=>{const m=[...sp.sum];if(sp.res)m[sp.i]=sp.res.score;if(m.length){S.wip[sp.key]={i:m.length,m};save()}};
+const backBar=(i,n,inl)=>`<div class="fb"><b>Học tiếp từ câu ${i+1}.</b><div class="row" style="margin-top:8px"><button data-a="redo">Làm lại từ câu 1</button>${inl&&L[n].w&&S.done[n]!==undefined?'<button data-a="fresh">Học lại cả bài</button>':''}</div></div>`;
 const enterSp=()=>{const it=sp&&sp.items[sp.i];if(!it)return;if(sp.mode==='role'){if(it.prev)say(it.prev[1])}else say(it.en)};
 const killRec=()=>{const r=rec;rec=null;if(sp)sp.rec=false;if(r)try{r.abort()}catch(e){}};
 const stopRec=()=>{try{rec&&rec.stop()}catch(e){}};
-const judge=alts=>{const it=sp.items[sp.i],best=alts.map(t=>({...compare(it.en,t,true),heard:t})).sort((a,b)=>b.score-a.score)[0];sp.res=best;const ok=best.score>=80;W3.mood(ok?'yes':'no');beep(ok);if(ok)pop();if(ok)pop()};
+const judge=alts=>{const it=sp.items[sp.i],best=alts.map(t=>({...compare(it.en,t,true),heard:t})).sort((a,b)=>b.score-a.score)[0];sp.res=best;keepSp();const ok=best.score>=80;W3.mood(ok?'yes':'no');beep(ok);if(ok)pop();if(ok)pop()};
 const startRec=()=>{if(!SR){micOff=true;return draw(false)}hush();sess('play-and-record');
  try{sessionStorage.setItem('sp',JSON.stringify({n:sp.n,mode:sp.mode,inl:sp.inl,i:sp.i,t:Date.now()}))}catch(e){}
  const r=rec=new SR();let fin=null,part='';r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
@@ -262,12 +274,12 @@ const startRec=()=>{if(!SR){micOff=true;return draw(false)}hush();sess('play-and
  r.onerror=e=>{if(rec!==r)return;if(['not-allowed','service-not-allowed','language-not-supported'].includes(e.error)){micOff=true;sp.msg=''}else sp.msg={'audio-capture':'Không tìm thấy micro trên máy này.','network':'Mạng đang yếu nên chưa kiểm tra được. Bạn thử lại nhé.','no-speech':'Chưa nghe thấy gì. Bạn nói to và gần máy hơn nhé.'}[e.error]||'Chưa nghe được. Bạn bấm nói lại nhé.'};
  r.onend=()=>{if(rec!==r||!sp)return;rec=null;sp.rec=false;try{sessionStorage.removeItem('sp')}catch(e){}if(fin||part)judge(fin||[part]);else if(!micOff&&!sp.msg)sp.msg='Chưa nghe thấy gì. Bạn nói to và gần máy hơn nhé.';draw(false)};
  sp.res=null;sp.msg='';sp.rec=true;try{r.start()}catch(e){rec=null;sp.rec=false;sp.msg='Micro đang bận. Bạn bấm lại nhé.'}draw(false)};
-const endSp=()=>{const v=sp.sum.filter(x=>x!==null);if(v.length){const a=Math.round(v.reduce((p,c)=>p+c,0)/v.length);sp.avg=a;if(!sp.self)S.talk[sp.n]=Math.max(S.talk[sp.n]||0,a);W3.mood('yes')}mark()};
+const endSp=()=>{const v=sp.sum.filter(x=>x!==null);if(v.length){const a=Math.round(v.reduce((p,c)=>p+c,0)/v.length);sp.avg=a;if(!sp.self)S.talk[sp.n]=Math.max(S.talk[sp.n]||0,a);W3.mood('yes')}if(!sp.inl)delete S.wip[sp.key];mark()};
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
 const speak=()=>{const it=sp.items[sp.i],r=sp.res,T={shadow:'Shadowing',role:'Đóng vai',word:'Đọc từ'}[sp.mode];
  if(!it)return head('Kết quả',100)+`<div class="card stack cen"><h2>Nói xong rồi!</h2>${sp.avg===undefined?'<p>Lần này bạn chưa chấm câu nào.</p>':`<p class="score">${sp.avg}%</p><p>Trung bình các câu đã nói.</p>`}</div><div class="two"><button data-a="sagain">Nói lại</button>${sp.inl?'<button class="go" data-a="stepq">Làm bài tập</button>':'<button class="go" data-a="quit">Xong</button>'}</div>`;
  const hid=sp.mode==='role'&&!sp.hint&&!r;
- return head(`${T}, câu ${sp.i+1}/${sp.items.length}`,sp.i/sp.items.length*100)+
+ return head(`${T}, câu ${sp.i+1}/${sp.items.length}`,sp.i/sp.items.length*100)+(sp.back?backBar(sp.i,sp.n,sp.inl):'')+
  (it.prev&&sp.mode==='role'?line(it.prev[1],it.prev[2]):'')+
  `<div class="card stack cen">${sp.mode==='shadow'?'<p class="sub">Nghe mẫu, nói đuổi theo vài lần, rồi bấm micro để kiểm tra.</p>':sp.mode==='role'?'<p class="sub">Tới lượt bạn. Nói câu này bằng tiếng Anh:</p>':''}
  ${hid?`<p class="mean">${esc(it.vi)}</p><button class="say" data-a="shint">Gợi ý câu tiếng Anh</button>`:`<p class="sent" lang="en">${r&&!r.self?marks(r.words):esc(it.en)}</p><p class="sub">${esc(it.vi)}</p><div class="row">${spk(it.en,'Nghe mẫu')}<button class="say" data-a="slow" data-t="${esc(it.en)}">Nghe chậm</button></div>`}
@@ -301,13 +313,14 @@ const build=n=>{const l=L[n];if(l.w){const w=shuf(l.w),ty=['mean','listen','gap'
 const quiz=()=>{const q=qz.q[qz.i],a=qz.a;
 if(!q){const t=qz.q.length,pc=Math.round(qz.good/t*100);return head('Kết quả',100)+`<div class="card stack"><h2>${pc>=80?'Làm tốt lắm!':pc>=50?'Khá ổn rồi!':'Xong một bài rồi!'}</h2>${qz.prac?'':st(stars(qz.n))}<p class="mean">Đúng ${qz.good}/${t} câu</p>${qz.bad.length?`<p>Xem lại những câu này:</p>${qz.bad.map(b=>`<p class="fb">${esc(b)}</p>`).join('')}`:'<p>Không sai câu nào.</p>'}<p>${qz.prac?'Từ làm sai đã được đưa vào mục Ôn từ.':L[qz.n].w?'Các từ của bài này sẽ hiện ở mục Ôn từ từ ngày mai. Từ làm sai thì ôn được ngay hôm nay.':'Từ làm sai đã được đưa vào mục Ôn từ.'}</p></div><div class="two"><button data-a="again">Làm lại</button><button class="go" data-a="quit">${qz.prac?'Xong':'Về bản đồ'}</button></div>`}
 const base=L[qz.n].w&&!qz.prac?60:0;
-return head(`Câu ${qz.i+1}/${qz.q.length}`,base+qz.i/qz.q.length*(100-base))+`<div class="card stack"><h3>${esc(q.h)}</h3>${q.big?`<h2>${esc(q.big)}</h2>`:''}${q.au?`<div>${spk(q.au)}</div>`:''}${q.play?`<button class="go" data-a="say" data-t="${esc(q.play)}">Nghe từ</button>`:''}${q.vi?`<p class="sub">${esc(q.vi)}</p>`:''}
+return head(`Câu ${qz.i+1}/${qz.q.length}`,base+qz.i/qz.q.length*(100-base))+(qz.back?backBar(qz.i,qz.n,!qz.prac):'')+`<div class="card stack"><h3>${esc(q.h)}</h3>${q.big?`<h2>${esc(q.big)}</h2>`:''}${q.au?`<div>${spk(q.au)}</div>`:''}${q.play?`<button class="go" data-a="say" data-t="${esc(q.play)}">Nghe từ</button>`:''}${q.vi?`<p class="sub">${esc(q.vi)}</p>`:''}
 ${q.wr?wrv(q,a):q.tiles?`<div class="row slots" aria-label="Câu của bạn">${q.pick.map((x,i)=>`<button class="tile" data-a="unpick" data-v="${i}" ${a?'disabled':''}>${esc(q.tiles[x])}</button>`).join('')}</div><div class="row">${q.tiles.map((x,i)=>q.pick.includes(i)?'':`<button class="tile" data-a="pick" data-v="${i}">${esc(x)}</button>`).join('')}</div>${a?'':`<button class="go" data-a="chk" ${q.pick.length<q.tiles.length?'disabled':''}>Kiểm tra</button>`}`:
 q.o.map((o,i)=>`<button class="opt ${a?(o===q.ok?'yes':i===a.i?'no':''):''}" data-a="ans" data-v="${i}" ${a?'disabled':''}>${esc(o)}</button>`).join('')}
 ${a&&q.wr&&!a.ok&&q.ok.includes(' ')?`<button data-a="mine">Câu của tôi cũng đúng nghĩa</button>`:''}${a?`<div class="fb" role="status"><b>${a.ok?(qz.run>=3?'Đúng '+qz.run+' câu liền, đỉnh quá!':'Đúng rồi!'):'Chưa đúng, không sao!'}</b> ${a.ok&&!q.k?'':'Đáp án: '+esc(q.ex)}</div><button class="go" data-a="qnext">Tiếp tục</button>`:''}</div>`};
-const settle=(ok,i)=>{const q=qz.q[qz.i];qz.a={ok,i};if(ok){qz.good++;qz.run=(qz.run||0)+1}else{qz.run=0;qz.bad.push(q.ex)}W3.mood(ok?'yes':'no');beep(ok);if(ok)pop();if(q.k&&!ok)qz.miss.add(q.k);say(q.k&&q.big&&q.big.includes('_')||!q.k?q.ex:q.k)};
-const finish=()=>{if(qz.prac){qz.miss.forEach(k=>grade(k,false));mark();W3.mood('yes');return}const n=qz.n,p=Math.round(qz.good/qz.q.length*100);S.done[n]=Math.max(S.done[n]??0,p);
- (L[n].w||[]).forEach(w=>{if(!S.box[w[0]])S.box[w[0]]=[1,day(1)]});qz.miss.forEach(k=>grade(k,false));S.cur=null;mark();W3.mood('yes')};
+const settle=(ok,i)=>{const q=qz.q[qz.i];qz.a={ok,i};if(ok){qz.good++;qz.run=(qz.run||0)+1}else{qz.run=0;qz.bad.push(q.ex);qz.w.push(qz.i)}keepQ();W3.mood(ok?'yes':'no');beep(ok);if(ok)pop();if(q.k&&!ok)qz.miss.add(q.k);say(q.k&&q.big&&q.big.includes('_')||!q.k?q.ex:q.k)};
+const keepQ=()=>{S.wip[qz.key]={s:qz.s,i:qz.i+1,w:[...qz.w]};save()};
+const finish=()=>{delete S.wip[qz.key];if(qz.prac){qz.miss.forEach(k=>grade(k,false));mark();W3.mood('yes');return}const n=qz.n,p=Math.round(qz.good/qz.q.length*100);S.done[n]=Math.max(S.done[n]??0,p);
+ (L[n].w||[]).forEach(w=>{if(!S.box[w[0]])S.box[w[0]]=[1,day(1)]});qz.miss.forEach(k=>grade(k,false));if(S.cur&&S.cur.n===n)S.cur=null;mark();W3.mood('yes')};
 const review=()=>{if(!rev){const d=due();return `<div class="row between"><h1>Ôn từ</h1><button data-a="tab" data-v="words">Sổ từ</button></div>${d.length?`<div class="card stack"><h2>${d.length} từ đến hạn hôm nay</h2><p>Từ bạn nhớ sẽ lâu lâu mới hỏi lại. Từ hay quên sẽ gặp thường hơn.</p><button class="go" data-a="rstart">Ôn ${Math.min(20,d.length)} từ</button></div>`:`<div class="card stack"><h2>${Object.keys(S.box).length?'Hôm nay không còn từ nào cần ôn':'Chưa có từ để ôn'}</h2><p>${Object.keys(S.box).length?'Quay lại vào ngày mai, hoặc bay tới hành tinh mới.':'Học xong bài đầu tiên, từ vựng sẽ tự vào đây.'}</p><button class="go" data-a="tab" data-v="home">Về bài học</button></div>`}`}
  if(rev.i>=rev.k.length)return `<div class="card stack"><h2>Ôn xong rồi!</h2><p>Bạn nhớ ${rev.good}/${rev.k.length} từ.</p><button class="go" data-a="rend">Xong</button></div>`;
  return head(`Từ ${rev.i+1}/${rev.k.length}`,rev.i/rev.k.length*100)+card(BY[rev.k[rev.i]].w,`<div class="two"><button data-a="rg" data-v="0">Quên</button><button class="go" data-a="rg" data-v="1">Nhớ</button></div>`)};
@@ -323,7 +336,9 @@ const draw=(top=true)=>{const busy=!!(les||qz||rev||sp),hm=!busy&&tab==='home',v
  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===({list:'home',words:'review'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(top)scrollTo(0,0);else app.querySelector('[data-a=qnext],[data-a=snext]')?.scrollIntoView({block:'nearest'});document.body.classList.toggle('busy',busy);W3.view(hm,sel)};
 const keep=()=>{S.cur={n:les.n,step:les.step,i:les.i};save()};
-const startQ=n=>{qz={n,q:build(n),i:0,good:0,bad:[],miss:new Set(),a:null};les=null};
+const startQ=(n,m,res)=>{const key=m?'p'+n+m:'q'+n,o=res&&S.wip[key],s=o?o.s:Math.random()*4294967296>>>0,q=seeded(s,()=>m?prac(n,m):build(n)),i=o?Math.min(o.i,q.length):0,w=o?o.w.filter(x=>x<i):[];
+ qz={n,q,i,s,key,w,good:i-w.length,bad:w.map(x=>q[x].ex),miss:new Set(w.map(x=>q[x].k).filter(Boolean)),a:null,back:!!o};if(m)qz.prac=m;les=null;
+ if(!o)drop(key);else if(i===q.length)finish()};
 let ac;const beep=ok=>{if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();(ok?[660,880,1175]:[330,262]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}};
 const act={
  list:()=>{tab='list';draw()},
@@ -332,8 +347,8 @@ const act={
  mute:()=>{S.mute=!S.mute;save();draw(false);beep(true)},
  say:(v,b)=>say(b.dataset.t),
  tab:v=>{tab=v;rev=null;draw()},
- open:v=>{const n=+v;sel=n;const c=S.cur&&S.cur.n===n?S.cur:null;flip=hide=false;if(!L[n].w||c?.step===4)startQ(n);else if(c?.step===3)startSp(n,'shadow',true);else les=c?{...c}:{n,step:0,i:0};draw()},
- quit:()=>{seq++;hush();if(qz&&S.done[sel]!==undefined&&next()>=0&&sel===qz.n)sel=next();killRec();les=qz=rev=sp=null;draw()},
+ open:v=>{const n=+v;sel=n;const c=S.cur&&S.cur.n===n?S.cur:null;flip=hide=false;if(!L[n].w||S.wip['q'+n]||c?.step===4)startQ(n,'',true);else if(S.wip['s'+n]||c?.step===3)startSp(n,'shadow',true,true);else les=c?{...c}:{n,step:0,i:0};draw()},
+ quit:()=>{seq++;hush();if(qz&&qz.i>=qz.q.length&&S.done[sel]!==undefined&&next()>=0&&sel===qz.n)sel=next();killRec();les=qz=rev=sp=null;draw()},
  flip:()=>{flip=true;draw(false)},
  wnext:()=>{flip=false;if(les.i<9)les.i++;else les.step=1;keep();draw()},
  wback:()=>{flip=false;les.i--;keep();draw()},
@@ -344,19 +359,21 @@ const act={
  unpick:v=>{qz.q[qz.i].pick.splice(+v,1);draw(false)},
  wchk:()=>{const q=qz.q[qz.i],t=(q.txt||'').trim();if(!t||qz.a)return;settle(norm(t)===norm(q.ok),-1);draw(false)},
  whint:()=>{qz.q[qz.i].hint=true;draw(false);$('#wr')?.focus()},
- mine:()=>{const q=qz.q[qz.i];qz.a.ok=true;qz.good++;qz.bad.pop();if(q.k)qz.miss.delete(q.k);draw(false)},
- prac:v=>{qz={n:pn,q:prac(pn,v),i:0,good:0,bad:[],miss:new Set(),a:null,prac:v};draw()},
- talk:v=>{startSp(pn,v);draw();enterSp()},
+ mine:()=>{const q=qz.q[qz.i];qz.a.ok=true;qz.good++;qz.bad.pop();qz.w.pop();if(q.k)qz.miss.delete(q.k);keepQ();draw(false)},
+ prac:v=>{startQ(pn,v,true);draw()},
+ talk:v=>{startSp(pn,v,false,true);draw();enterSp()},
  mic:()=>sp&&(sp.rec?stopRec():startRec()),
  shint:()=>{sp.hint=true;draw(false)},
- selfok:v=>{sp.res={score:+v,self:true};if(+v>=80)W3.mood('yes');draw(false)},
- snext:()=>{killRec();sp.sum.push(sp.res?sp.res.score:null);sp.i++;sp.res=null;sp.hint=false;sp.msg='';if(sp.i>=sp.items.length)endSp();draw();enterSp()},
+ selfok:v=>{sp.res={score:+v,self:true};keepSp();if(+v>=80)W3.mood('yes');draw(false)},
+ snext:()=>{killRec();sp.sum.push(sp.res?sp.res.score:null);sp.i++;sp.res=null;sp.back=false;keepSp();sp.hint=false;sp.msg='';if(sp.i>=sp.items.length)endSp();draw();enterSp()},
  sagain:()=>{startSp(sp.n,sp.mode,sp.inl);draw();enterSp()},
- stepq:()=>{const n=sp.n;sp=null;S.cur={n,step:4,i:0};save();startQ(n);draw()},
+ stepq:()=>{const n=sp.n;sp=null;S.cur={n,step:4,i:0};delete S.wip['s'+n];save();startQ(n);draw()},
  slow:(v,b)=>say(b.dataset.t,null,.55),
  chk:()=>{const q=qz.q[qz.i];settle(q.pick.map(i=>q.tiles[i]).join(' ')===q.ok,-1);draw(false)},
- qnext:()=>{qz.i++;qz.a=null;if(qz.i===qz.q.length)finish();draw()},
- again:()=>{const m=qz.prac;startQ(qz.n);if(m){qz.prac=m;qz.q=prac(qz.n,m)}draw()},
+ qnext:()=>{qz.i++;qz.a=null;qz.back=false;if(qz.i===qz.q.length)finish();draw()},
+ again:()=>{startQ(qz.n,qz.prac);draw()},
+ redo:()=>{seq++;hush();if(qz){startQ(qz.n,qz.prac);draw()}else{killRec();act.sagain()}},
+ fresh:()=>{seq++;hush();const n=(qz||sp).n;killRec();qz=sp=null;flip=hide=false;les={n,step:0,i:0};drop('q'+n,'s'+n);keep();draw()},
  rstart:()=>{rev={k:shuf(due()).slice(0,20),i:0,good:0};flip=false;draw()},
  rg:v=>{grade(rev.k[rev.i],v==='1');rev.good+=+v;rev.i++;flip=false;mark();draw()},
  rend:()=>{rev=null;draw()},
@@ -366,7 +383,7 @@ const act={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wr'&&!e.isComposing){e.preventDefault();act.wchk()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='wr'&&qz)qz.q[qz.i].txt=t.value;if(t.id==='pn'){pn=+t.value;draw(false)}if(t.id==='find')$('#wl').innerHTML=list(t.value.trim());if(t.id==='name'){S.name=t.value.trim();save()}if(t.id==='rate'){S.rate=+t.value;$('#rv').textContent=t.value;save()}});
-W3.suit();try{const o=JSON.parse(sessionStorage.getItem('sp'));sessionStorage.removeItem('sp');if(o&&Date.now()-o.t<90000&&L[o.n]?.w){startSp(o.n,o.mode,o.inl);sp.i=Math.min(o.i|0,sp.items.length-1)}}catch(e){}
+W3.suit();try{const o=JSON.parse(sessionStorage.getItem('sp'));sessionStorage.removeItem('sp');if(o&&Date.now()-o.t<90000&&L[o.n]?.w){startSp(o.n,o.mode,o.inl,true);sp.i=Math.max(0,Math.min(o.i|0,sp.items.length-1));sp.sum=Array.from({length:sp.i},(_,j)=>sp.sum[j]??null);sp.back=false}}catch(e){}
 draw();
 }
 </script>
